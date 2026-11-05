@@ -12,6 +12,38 @@ Breaking changes for players and for mod authors are called out under
 `## [Unreleased]`, above the newest release heading, and moves down to
 its own numbered heading when the version it ships under is declared.
 
+## [0.4.0] - 2026-11-05
+
+Requires 7 Days to Die V3.4.0 (b10); V3.3.0 (b18) is the prior pin. No
+setting key, default, console command, or config path changed.
+
+### Compatibility
+
+The options tab, the TOML parser, and the in-place write-back are unchanged.
+Replace the whole `Mods/Wrench` folder; there is no config migration.
+
+### Changed
+
+- Retargeted to V3.4.0 (b10). The vendored `docs/reference/best-practices.md`
+  is re-synced from the V3.4.0 workspace guide.
+- The options-menu integration was re-read against the V3.4.0 assembly with
+  ilspycmd: `XUiC_WindowSelector.OpenSelectedWindow` (IL=60) still opens the
+  window group named by the selected tab's view ID,
+  `XUiC_InGameMenuWindow.BtnOptions_OnPressed` (IL=18) still opens
+  `XUiC_OptionsMenuNew.ParentSelector.WindowGroup`, and
+  `XUiC_OptionsDialogBase` is still public, so the XML patch and the
+  controller subclass are unchanged. `Data/Config/XUi_Menu/windows.xml` still
+  carries `optionsPaging`, its `tabButtons` table with
+  `controllericonRight`, and `XUiV_Window.InitView` still sets the panel
+  depth to the view depth + 1.
+- `make server-smoke` looked for a `[Wrench] InitMod` line the mod no longer
+  prints; it now checks the mod's `[Wrench]` init prefix, so the live gate
+  proves the DLL initialized instead of failing on a stale string.
+- `make deploy-server`/`make server-smoke` held the deploy lock in a file
+  descriptor the C# build inherited; the persistent Roslyn compiler server kept
+  it open after the run, so the next deploy blocked until that server exited.
+  The lock is now closed for both children.
+
 ## [0.3.0] - 2026-10-25
 
 Requires 7 Days to Die V3.3. Upgrade by replacing the whole `Mods/Wrench`

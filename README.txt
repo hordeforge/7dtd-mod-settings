@@ -1,4 +1,4 @@
-Wrench (Mod Settings) 0.3.0.0
+Wrench (Mod Settings) 0.4.0.0
 
 7 DAYS TO DIE V3.3
 

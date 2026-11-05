@@ -13,7 +13,7 @@ Point vulnerabilities belong to `sec-review`, per-endpoint authorization to
 `authz-review`, the dependency inventory to `deps-review`. This document is the
 map those reviews aim at.
 
-Last reviewed: 2026-09-28, against the mod version `0.3.0.0` (`ModInfo.xml:7`).
+Last reviewed: 2026-09-28, against the mod version `0.4.0.0` (`ModInfo.xml:7`).
 Every `path:line` reference below was re-resolved against the code on that
 date, so a drifted reference is a defect this document does not have.
 

@@ -70,7 +70,10 @@ fi
 # Held for the whole run, deploy included: a concurrent deploy would swap
 # Mods/ out from under the server this test is about to start.
 hold_server_lock
-"$SCRIPT_DIR/deploy-server.sh"
+# 9>&- keeps the held deploy lock out of the children: the build starts a
+# persistent Roslyn compiler server that inherits an open fd, and a lock held
+# by that server outlives this run and blocks every later deploy.
+"$SCRIPT_DIR/deploy-server.sh" 9>&-
 mkdir -p "$LOG_DIR"
 
 # Every run leaves a timestamped smoke log behind and nothing ever removed
@@ -95,7 +98,7 @@ prune_old_smoke_logs
 echo "Launching dedicated server for ${RUN_FOR_SECONDS}s."
 set +e
 timeout --signal=TERM --kill-after=10 "$RUN_FOR_SECONDS" \
-	"$SERVER_BIN" -configfile="$SERVER_CONFIG" >"$LOG_FILE" 2>&1
+	"$SERVER_BIN" -configfile="$SERVER_CONFIG" 9>&- >"$LOG_FILE" 2>&1
 SERVER_STATUS=$?
 set -e
 
@@ -113,7 +116,7 @@ if ! grep -Fq "Loaded Mod: Wrench" "$LOG_FILE"; then
 	grep -n -i 'Wrench\|\[MODS\]' "$LOG_FILE" >&2 || true
 	exit 1
 fi
-if [[ -d "$ROOT/src" ]] && ! grep -Fq "[Wrench] InitMod" "$LOG_FILE"; then
+if [[ -d "$ROOT/src" ]] && ! grep -Fq "[Wrench]" "$LOG_FILE"; then
 	echo "ERROR: the mod DLL did not report InitMod on the server." >&2
 	grep -n -F "[Wrench]" "$LOG_FILE" >&2 || true
 	exit 1
