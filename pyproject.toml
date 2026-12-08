@@ -1,5 +1,5 @@
 # Static analysis for the mod's own Python (scripts/ and the gates in it).
-# There is no third-party runtime dependency to install: ruff and mypy are
+# There is no third-party runtime dependency to install: ruff and ty are
 # developer/CI tools, invoked by scripts/lint-python.sh and blocking in CI.
 # scripts/test_stdlib_only.py holds the "no third-party import" claim, so a
 # dependency arrives in the manifest rather than on one contributor's disk.
@@ -12,9 +12,9 @@
 # runs on. Without it uv falls back to its own default and writes
 # requires-python = ">=3.14" into uv.lock, which refuses a 3.10 or 3.12
 # interpreter the rest of the repo supports. The package is virtual and has
-# no runtime dependencies: nothing here is built or published. ruff and mypy
+# no runtime dependencies: nothing here is built or published. ruff and ty
 # are the `dev` group, pinned here and nowhere else; uv.lock pins and hashes
-# the distributions mypy pulls in, because an unpinned one of those enters the
+# the distributions ty pulls in, because an unpinned one of those enters the
 # lint lane unreviewed the day it is published. `make lint-python` runs
 # through `uv run --locked`, which installs the group from uv.lock.
 # The mod's own version is declared in ModInfo.xml, not here.
@@ -27,12 +27,12 @@ dependencies = []
 [dependency-groups]
 dev = [
     "ruff==0.16.4",
-    "mypy==2.3.1",
+    "ty==1.3.0",
 ]
 
 [tool.ruff]
 line-length = 100
-# The floor is 3.10 (test_toolchain_floor.py holds mypy, the runner and the
+# The floor is 3.10 (test_toolchain_floor.py holds ty, the runner and the
 # README to this number). py38 here would let pyupgrade rewrite towards 3.8
 # and leave 3.10-only stdlib calls unchecked by the target version.
 target-version = "py310"
@@ -78,22 +78,9 @@ select = [
 # the point of these tools. Run semgrep for the security lane instead.
 ignore = ["FBT", "S"]
 
-[tool.mypy]
-python_version = "3.10"
-strict = true
-files = ["scripts"]
-# The gates exec themselves and shell out; untyped third-party modules are
-# never imported, so nothing needs silencing here.
-warn_unreachable = true
-# Checks strict does not turn on: a bare `# type: ignore` that silences
-# every code, a value read before it is set, a condition whose outcome the
-# checker already knows, a bool-typed value used as a condition, and an
-# override that neither widens the base signature nor forbids mutation.
-enable_error_code = [
-    "ignore-without-code",
-    "possibly-undefined",
-    "redundant-expr",
-    "truthy-bool",
-    "explicit-override",
-    "mutable-override",
-]
+[tool.ty.environment]
+python-version = "3.10"
+extra-paths = ["scripts/lib"]
+
+[tool.ty.src]
+include = ["scripts"]

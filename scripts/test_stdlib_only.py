@@ -3,7 +3,7 @@
 
 The mod's gates run on the contributor's interpreter with nothing installed:
 `uv.lock` resolves a virtual project with no dependencies, and CI installs
-only the pinned ruff and mypy it lints with. That is the cheapest supply
+only the pinned ruff and ty it lints with. That is the cheapest supply
 chain a Python tree can have, and it is a claim nothing enforced, so one
 `import requests` in a gate would install with the next contributor's
 `pip install` and run there and nowhere else.

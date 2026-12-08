@@ -719,7 +719,7 @@ disagree about it.
 
 `make buildinfo` records the build environment next to what it produced:
 the commit, the epoch, and the versions of the interpreter, the .NET SDK,
-`zip`, shellcheck, ruff and mypy. The pinned runner image still floats the
+`zip`, shellcheck, ruff and ty. The pinned runner image still floats the
 tools inside it, and none of them is in the artifact, so a package that
 stops reproducing is only diagnosable against the versions that made it.
 It reports and never gates: every line degrades to a printed value when a

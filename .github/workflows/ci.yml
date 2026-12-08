@@ -29,7 +29,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Offline gates
         run: make test
-      - name: Python static analysis (ruff, mypy --strict)
+      - name: Python static analysis (ruff, ty check)
         # make lint-python runs through `uv run --locked`, which installs the
         # dev group at the versions uv.lock pins, so a green local run and a
         # green remote run mean the same thing.

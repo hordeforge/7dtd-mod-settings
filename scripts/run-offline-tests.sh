@@ -48,7 +48,7 @@ for arg in "$@"; do
 	esac
 done
 
-# Interpreter floor, kept equal to pyproject.toml's mypy python_version by
+# Interpreter floor, kept equal to pyproject.toml's ty python-version by
 # scripts/test_toolchain_floor.py. Checked here, before any test runs, so an
 # old interpreter is named as such instead of surfacing as an ImportError
 # from whichever test first used a newer stdlib feature.
@@ -58,7 +58,7 @@ py_major="${py_version%%.*}"
 py_minor="${py_version#*.}"; py_minor="${py_minor%%.*}"
 if [[ "$py_major" =~ ^[0-9]+$ && "$py_minor" =~ ^[0-9]+$ ]] &&
 	(( py_major < ${MIN_PY%%.*} || (py_major == ${MIN_PY%%.*} && py_minor < ${MIN_PY##*.}) )); then
-	echo "ERROR: Python $MIN_PY+ required (the floor pyproject.toml's mypy runs against); found $(python3 -V 2>&1)." >&2
+	echo "ERROR: Python $MIN_PY+ required (the floor pyproject.toml's ty runs against); found $(python3 -V 2>&1)." >&2
 	exit 1
 fi
 

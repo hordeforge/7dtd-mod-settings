@@ -30,7 +30,8 @@ import os
 import socket
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 
@@ -167,7 +168,7 @@ def test_a_character_split_across_reads_survives() -> None:
     # four-byte character: a socket picks its own, and each read is decoded
     # on its own unless the tail is held for the next one.
     for cut in range(1, len(raw)):
-        telnet = client_over(_ChunkedSocket([raw[:cut], raw[cut:]]))  # type: ignore[arg-type]
+        telnet = client_over(_ChunkedSocket([raw[:cut], raw[cut:]]))  # ty: ignore[invalid-argument-type]
         got = telnet._recv() + telnet._recv()
         check(
             f"a character split at byte {cut} of {len(raw)} reads back whole",
@@ -179,7 +180,7 @@ def test_a_character_split_across_reads_survives() -> None:
 def test_a_byte_that_is_not_utf8_is_still_replaced() -> None:
     # The replacement was there for invalid bytes, and holding the tail back
     # must not turn it into a decoder that raises on them instead.
-    telnet = client_over(_ChunkedSocket([b"gr\xffse\r\n"]))  # type: ignore[arg-type]
+    telnet = client_over(_ChunkedSocket([b"gr\xffse\r\n"]))  # ty: ignore[invalid-argument-type]
     got = telnet._recv()
     check(
         "a byte that is not UTF-8 still arrives as U+FFFD, not an exception",
@@ -232,14 +233,10 @@ def _announce_ready(peer: socket.socket) -> None:
 
 
 @contextlib.contextmanager
-def _patched_create_connection(sock: socket.socket) -> Iterator[None]:
+def _patched_create_connection(sock: socket.socket) -> Generator[None]:
     """connect() against *sock* instead of a listening port."""
-    original = socket.create_connection
-    socket.create_connection = lambda *_a, **_k: sock
-    try:
+    with patch.object(socket, "create_connection", return_value=sock):
         yield
-    finally:
-        socket.create_connection = original
 
 
 class _FailingSocket:
@@ -275,7 +272,7 @@ def test_password_is_not_quoted_back_in_a_send_failure() -> None:
     prompt.start()
     telnet = GameTelnet(password=secret, timeout=5.0)
     try:
-        with _patched_create_connection(_FailingSocket(mine)):  # type: ignore[arg-type]
+        with _patched_create_connection(_FailingSocket(mine)):  # ty: ignore[invalid-argument-type]
             telnet.connect(wait=5.0)
     except TelnetError as exc:
         check(
@@ -292,7 +289,7 @@ def test_password_is_not_quoted_back_in_a_send_failure() -> None:
     # the fix is about the secret, not about hiding every line.
     other, other_server = socket.socketpair()
     plain = GameTelnet()
-    plain._sock = _FailingSocket(other)  # type: ignore[assignment]
+    plain._sock = _FailingSocket(other)  # ty: ignore[invalid-assignment]
     try:
         plain.send_raw("giveself")
     except TelnetError as exc:

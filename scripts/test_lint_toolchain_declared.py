@@ -26,13 +26,10 @@ LOCK = "uv.lock"
 GIT_LIST_TIMEOUT_SECONDS = 60
 
 # The tools scripts/lint-python.sh refuses to start without.
-REQUIRED_TOOLS = ("ruff", "mypy")
+REQUIRED_TOOLS = ("ruff", "ty")
 
-# The distributions those two pull in. uv.lock pins them; a version restated
-# in another file is a second version that drifts from the lock, so the
-# drift check below covers the closure, not only the two tools.
-TRANSITIVE = ("mypy_extensions", "typing_extensions", "pathspec", "librt", "ast-serialize", "tomli")
-PINNED_NAMES = REQUIRED_TOOLS + TRANSITIVE
+# Ruff and ty have no transitive Python dependencies.
+PINNED_NAMES = REQUIRED_TOOLS
 
 # A pin: `tool==version`, with or without extras or an environment marker.
 PIN = re.compile(r"\b([A-Za-z][A-Za-z0-9._-]*)==[^\s\"']+")

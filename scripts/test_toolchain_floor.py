@@ -3,7 +3,7 @@
 
 A contributor on an older interpreter gets an ImportError from whichever
 test happens to use a newer stdlib feature, named in terms of a module they
-never touched. The Python floor is what pyproject.toml's mypy runs against,
+never touched. The Python floor is what pyproject.toml's ty runs against,
 what scripts/run-offline-tests.sh refuses to start under, and what README
 tells the contributor to install; this gate holds the three to the same
 number and fails loudly when the interpreter running the suite is below it.
@@ -28,7 +28,7 @@ RUNNER = os.path.join(MOD_DIR, "scripts", "run-offline-tests.sh")
 
 
 def pyproject_floor(text: str) -> tuple[int, ...]:
-    match = re.search(r'^python_version = "(\d+)\.(\d+)"$', text, re.MULTILINE)
+    match = re.search(r'^python-version = "(\d+)\.(\d+)"$', text, re.MULTILINE)
     if match is None:
         return ()
     return (int(match.group(1)), int(match.group(2)))
@@ -96,7 +96,7 @@ def check_dotnet_resolution() -> None:
 def main() -> int:
     with open(os.path.join(MOD_DIR, "pyproject.toml"), encoding="utf-8") as handle:
         floor = pyproject_floor(handle.read())
-    check("pyproject.toml states a Python floor for mypy", bool(floor))
+    check("pyproject.toml states a Python floor for ty", bool(floor))
     if not floor:
         return result()
 

@@ -136,9 +136,9 @@ comment lists the steps) and mirror it, commented, in the shipped TOML.
 
 The mod's Python is stdlib only: `pyproject.toml` declares a virtual project
 with no dependencies and `uv.lock` resolves it empty, so no third-party
-package arrives by accident. ruff and mypy are developer and CI tools pinned
+package arrives by accident. ruff and ty are developer and CI tools pinned
 in the `dev` dependency group of `pyproject.toml` (the one place a version is
-written down); `uv.lock` pins and hashes the distributions mypy pulls in,
+written down); `uv.lock` pins and hashes the distributions ty pulls in,
 because an unpinned one of those enters the lint lane unreviewed the day it
 is published. `make lint-python` runs through `uv run --locked`, which
 installs the group from `uv.lock`, in CI and on a contributor's machine
@@ -323,7 +323,7 @@ gate or a sourced file.
 ## Testing
 
 Offline gates: `make test` (every `scripts/test_*.py`) and
-`make lint` (`make lint-python`: ruff over the tree, then mypy `--strict`
+`make lint` (`make lint-python`: ruff over the tree, then ty `--strict`
 over `scripts/` per `pyproject.toml`; then `make lint-shell`: shellcheck at
 full severity) must pass before any commit. `make check` is the same gates
 plus `verify-package` and `buildinfo`, and is what CI runs.
@@ -387,3 +387,7 @@ trailers in commits or PRs.
 Only build what's decided in `docs/design.md`, `docs/architecture.md`, or
 `TODO.md`. If the design isn't decided yet, that's a question for the user,
 not something to invent mid-implementation.
+
+## Python type checking
+
+Use `ty` for local Python type checking. Run `uvx ty check` on the relevant paths from the project root, or `uv run ty check` if the project already pins `ty`.

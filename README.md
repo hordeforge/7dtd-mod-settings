@@ -45,7 +45,7 @@ an authenticated channel, and a WebMod panel over the same file surface.
 make help                   # list every target with a one-line description
 make check                  # everything CI runs: test, lint, verify-package, buildinfo
 make test                   # offline gates (scripts/test_*.py; needs the .NET SDK)
-make lint                   # ruff + mypy --strict over scripts/, then shellcheck
+make lint                   # ruff + ty check over scripts/, then shellcheck
 make build                  # stage dist/Wrench/ (needs .local.env, see below)
 make package                # dist/Wrench.zip, extracts to Mods/Wrench/
 make buildinfo              # the tool versions and commit an artifact was built from
@@ -67,7 +67,7 @@ order, as `.github/workflows/ci.yml`, and the workflow's package step calls
 `scripts/verify-package.sh` rather than repeating it, so the two cannot drift.
 
 Host tools: Python 3.10+ (the floor `pyproject.toml` and `make test` both
-enforce), `git`, `make`, `zip` and `unzip`; the pinned `ruff` and `mypy` that `make lint`
+enforce), `git`, `make`, `zip` and `unzip`; the pinned `ruff` and `ty` that `make lint`
 runs, the `dev` group in `pyproject.toml` (the one place their versions
 are written down), which `make lint-python` installs from `uv.lock` through
 `uv run --locked`, as CI does, so a green local run and a green remote run

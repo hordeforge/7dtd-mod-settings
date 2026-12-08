@@ -63,7 +63,7 @@ registration, no list to update. It reports through
 failures, and it must be deterministic: `scripts/test_rules_have_gates.py`
 runs every gate twice and requires byte-identical output, so no clock, no
 random seed and no iteration-order dependence. New Python is ruff- and
-mypy-`--strict`-clean, and a new shell script is shellcheck-clean at full
+ty-`--strict`-clean, and a new shell script is shellcheck-clean at full
 severity; both run in `make lint` and in CI.
 
 When a rule in [AGENTS.md](AGENTS.md) is broken by something, the repair that

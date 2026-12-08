@@ -26,8 +26,8 @@ help:
 	@echo "  help                      this list"
 	@echo "  check                     everything CI runs: test, lint, verify-package, buildinfo"
 	@echo "  test                      offline gates: every scripts/test_*.py (no game install; needs the .NET SDK for the two TOML round-trip gates)"
-	@echo "  lint                      ruff + mypy --strict over scripts/, then shellcheck"
-	@echo "  lint-python               ruff + mypy --strict only"
+	@echo "  lint                      ruff + ty check over scripts/, then shellcheck"
+	@echo "  lint-python               ruff + ty check only"
 	@echo "  lint-shell                shellcheck only"
 	@echo "  build                     stage dist/Wrench/ (needs .local.env, net48 SDK)"
 	@echo "  package                   dist/Wrench.zip, extracting to Mods/Wrench/ (needs build)"
@@ -56,11 +56,11 @@ TF ?=
 test:
 	$(ROOT)/scripts/run-offline-tests.sh $(TF)
 
-# Every static analyzer this tree runs, blocking: ruff + mypy --strict over
+# Every static analyzer this tree runs, blocking: ruff + ty check over
 # scripts/, then shellcheck at full severity.
 lint: lint-python lint-shell
 
-# ruff and mypy --strict over every tracked *.py (pyproject.toml at the root),
+# ruff and ty check over every tracked *.py (pyproject.toml at the root),
 # at the dev-group versions uv.lock pins.
 lint-python:
 	uv run --locked $(ROOT)/scripts/lint-python.sh
@@ -104,7 +104,7 @@ buildinfo:
 	@echo "zip       $$(zip -v 2>/dev/null | sed -n 2p | tr -s ' ' || echo 'not found')"
 	@echo "shellcheck $$(shellcheck --version 2>/dev/null | sed -n 2p | tr -s ' ' || echo 'not found')"
 	@echo "ruff      $$(ruff --version 2>/dev/null || echo 'not found')"
-	@echo "mypy      $$(mypy --version 2>/dev/null || echo 'not found')"
+	@echo "ty      $$(ty --version 2>/dev/null || echo 'not found')"
 	@echo "package   $$(sha256sum dist/Wrench.zip 2>/dev/null | cut -d' ' -f1 || echo 'not built')"
 
 # Every Config/*.xml xpath checked against the installed game's vanilla

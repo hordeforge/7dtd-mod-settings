@@ -21,7 +21,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -112,7 +112,7 @@ def run_probe(env_file: Path, env: dict[str, str] | None = None) -> list[str]:
 
 
 @contextmanager
-def environment(env: dict[str, str] | None) -> Iterator[None]:
+def environment(env: dict[str, str] | None) -> Generator[None]:
     """PROBE_KEYS set exactly as *env* says, restored on the way out."""
     saved = dict(os.environ)
     try:
