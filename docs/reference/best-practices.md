@@ -1,4 +1,4 @@
-<!-- Vendored from hordeforge/.github MODDING_BEST_PRACTICES.md (upstream state: 2026-11-05, game V3.4.0 b10).
+<!-- Vendored from hordeforge/.github MODDING_BEST_PRACTICES.md (upstream state: 2026-12-21, game V3.5.0 b16).
      Location: 7dtd-mod-settings/docs/reference/best-practices.md
      The body below is unmodified upstream, so sibling-repo paths in it resolve only in a
      workspace checkout. Machine-local install paths in §1 describe the machine the guide was
@@ -7,9 +7,9 @@
 
 # 7 Days to Die modding: consolidated best practices
 
-**Target game:** V **3.4.0** (b10)  
+**Target game:** V **3.5.0** (b16)  
 **Engine (this machine):** Unity **2022.3.62f2**, **Mono** (not IL2CPP), WindowsPlayer under Proton for client; dedicated is Linux/x86_64 headless  
-**Last validated:** 2026-11-05 against the shipped V3.4.0 (b10) dedicated `Assembly-CSharp.dll` and `Data/Config` tree (sha256 pin in [`7dtd-engine-research/tools/data/stock_facts.json`](7dtd-engine-research/tools/data/stock_facts.json)), the corpus [3.4.0 changelog](7dtd-engine-research/docs/releases/changelog-3.4.0.md), [7d2dmodding.wiki.gg](https://7d2dmodding.wiki.gg/) (pages marked verified for 3.0), official [Mod Interface](https://7daystodie.wiki.gg/wiki/Mod_Interface) / [XUi](https://7daystodie.wiki.gg/wiki/XUi), [7DaysToDieMods.com](https://7daystodiemods.com/) install guidance, **the local Steam client install**, and the projects in this workspace.
+**Last validated:** 2026-12-21 against the shipped V3.5.0 (b16) dedicated `Assembly-CSharp.dll` and `Data/Config` tree (sha256 pin in [`7dtd-engine-research/tools/data/stock_facts.json`](7dtd-engine-research/tools/data/stock_facts.json)), the corpus [3.5.0 changelog](7dtd-engine-research/docs/releases/changelog-3.5.0.md), [7d2dmodding.wiki.gg](https://7d2dmodding.wiki.gg/) (pages marked verified for 3.0), official [Mod Interface](https://7daystodie.wiki.gg/wiki/Mod_Interface) / [XUi](https://7daystodie.wiki.gg/wiki/XUi), [7DaysToDieMods.com](https://7daystodiemods.com/) install guidance, **the local Steam client install**, and the projects in this workspace.
 
 This is the **workspace root** canonical guide. Project-specific docs stay for deep detail; this file owns **what to do where**, **which method to use when**, and **how to validate** after game updates.
 
@@ -48,23 +48,24 @@ This is the **workspace root** canonical guide. Project-specific docs stay for d
 
 | Field | Value | Grade |
 |---|---|---|
-| Client log version | `Version: V 3.4.0 (b10) Compatibility Version: V 3.4.0` | Derived (`version.display` / `stock_wire` pins; the client log line was not re-read on b10) |
+| Client log version | `Version: V 3.4.0 (b10) Compatibility Version: V 3.4.0` | Measured (client still V3.4.0 b10; client not re-extracted on b16) |
+| Dedicated log version | `Version: V 3.5.0 (b16) Compatibility Version: V 3.5.0` | Measured (headless dedicated boot, 2026-12-21) |
 | Unity | `2022.3.62f2` | Measured (`UnityPlayer.so` strings) + ARCHITECTURE |
 | Runtime | Mono / MonoBleedingEdge | Measured (log: Mono path + Manager ReloadAssembly) |
-| Stock Harmony | `Mods/0_TFP_Harmony`, `Name=TFP_Harmony`, **Version 1.1.0.4**, `SkipWithAntiCheat=true` | Measured |
+| Stock Harmony | `Mods/0_TFP_Harmony`, `Name=TFP_Harmony`, **Version 1.1.1.1** on the V3.5.0 b16 dedicated install (1.1.0.4 on the V3.4.0 b10 client), `SkipWithAntiCheat=true` | Measured (`ModInfo.xml`, 2026-12-21) |
 | Localization vanilla file | `Data/Config/Localization.csv` (not `.txt`) | Measured |
 | XUi folders | `XUi_Common`, `XUi_Menu`, `XUi_InGame` each with `styles.xml`, `templates.xml`, … | Measured |
 | Vertical markers in assembly | `Height255`, `ChunkBlockYDim`, `ChunkBlockYDimM1`, … | Measured (`strings` on dedicated `Assembly-CSharp`) |
-| Local install pins | Client under Steam common (build `26309840`, has `Data/Config/toolbelt.xml`); dedicated studied from the shipped b10 copy (sha256 pin above) | Measured 2026-11-05 |
+| Local install pins | Client under Steam common (build `26309840`, has `Data/Config/toolbelt.xml`); dedicated studied from the shipped b16 copy (sha256 pin above) | Measured 2026-12-21 |
 
 ### Install roots on this machine (Measured)
 
 | Role | Path |
 |---|---|
 | Client (Proton) | `~/.local/share/Steam/steamapps/common/7 Days To Die` |
-| Dedicated | `~/.cache/zdtd-scratch/sdtd_v340` (the verified V3.4.0 copy; no Steam dedicated install is present on this host, 2026-11-05) |
+| Dedicated | `~/.cache/zdtd-scratch/sdtd_v350` (the verified V3.5.0 copy; no Steam dedicated install is present on this host, 2026-12-21) |
 | Client Managed | `…/7 Days To Die/7DaysToDie_Data/Managed/` |
-| Dedicated Managed | `…/sdtd_v340/7DaysToDieServer_Data/Managed/` |
+| Dedicated Managed | `…/sdtd_v350/7DaysToDieServer_Data/Managed/` |
 | Mods (both) | `<install>/Mods/` (log: load from `…_Data/../Mods`) |
 | Proton userdata | `…/compatdata/251570/pfx/drive_c/users/steamuser/AppData/Roaming/7DaysToDie/` |
 | Native userdata (if used) | `~/.local/share/7DaysToDie/` |
@@ -94,6 +95,17 @@ The V3.4.0 dedicated assembly adds a client-triggered drone recovery path and re
 - **Package ids above 46 moved by +2.** The registered table holds 190 ids (b18: 188). Ids `0..44` are unchanged; `NetPackageDroneRecoveryRequest` = 45 (`i32 playerId`, `string actionId`, `ToServer`) and `NetPackageDroneRecoveryResponse` = 46 (`i32 playerId`, `i32 droneId`, `ToClient`) take the gap, both channel 0, reliable, uncompressed, post-authentication. Every id above 46 is +2 against b18, so `NetPackageLight` is 187, not 185. A mod that hardcodes a b18 package id, or filters, blocks or renumbers by id, must shift those ids and handle the new pair. A mod that logs or gates vehicle teleports must also cover `DroneManager.RecoverDroneForPlayer`, which a client dialog action reaches: it scans the player's active, unloaded and ownerless drones, teleports one to the owner, triggers a save and broadcasts `NetPackageVehicleCount`. Framing, channel bands, compression and the encryption handshake are unchanged. Source: [`7dtd-engine-research/docs/releases/changelog-3.4.0.md`](7dtd-engine-research/docs/releases/changelog-3.4.0.md) §3, §6.2.
 - **Dynamic mesh has no server call site left.** Twelve call sites were removed (block damage and placement, world falling blocks, `NetPackageSetBlock`, `chunkreset`, `ChunkManager`, `SaveAndCleanupWorld`, `Origin`, distant terrain, `DynamicObserver`), prefs 204 to 209 are no longer loaded, and `DynamicMeshManager.Init()` is reachable only from the console. A Harmony patch or a lever aimed at the server-side mesh path has nothing left to act on unless the mod starts the subsystem from the console; §10 covers the four `DynamicMesh*` serverconfig properties. Source: [`7dtd-engine-research/docs/releases/changelog-3.4.0.md`](7dtd-engine-research/docs/releases/changelog-3.4.0.md) §6.3.
 - **Carry capacity is a flat 96.** `buffs.xml` and `progression.xml` no longer grant 27, 45, 48 or 50 through the carry-capacity perks and buffs, and the item descriptions that printed those numbers moved with them, so every player has one carry limit. A mod that patches those perk or buff values, or expects per-rank carry numbers, must target the flat value. Source: [`7dtd-engine-research/docs/releases/changelog-3.4.0.md`](7dtd-engine-research/docs/releases/changelog-3.4.0.md) §5.
+
+### V3.5.0 delta: what a b10 mod must change (Corpus)
+
+The V3.5.0 dedicated assembly is a bug-fix and platform release. No wire package was added or removed and the registered table still holds 190 ids in the same order. The save format did not move, so a b10 world loads on a b16 server. One package layout and the handshake versions changed, and several chunk, console and log paths moved. A code mod built against V3.4.0 b10 must rebuild against the b16 `Assembly-CSharp.dll`, and a client and server must be on the same build. Sources: [`7dtd-engine-research/docs/releases/changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §1, §3, §4, §6.
+
+- **One wire package gained a field.** `NetPackageAddRemoveBuff` gains a trailing `instigatorItemName` string after the existing vector, set by `MinEventActionAddBuff` from the applied item's XML name. A b10 reader and a b16 writer disagree on the declared payload length and disconnect with an `InvalidDataException`; the 190 ids and their order are unchanged. Handshake strings move to package ids `1 3.50.16`, GSI `V.3.50.16` and login `V 3.5.0`, and the version authorizer rejects a V3.4.0 minor (40) peer. Framing, channels, compression, the 17-byte `0xCA` pre-auth challenge and the `authstate_*` strings are unchanged. Source: [`changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §3.
+- **Saves still load.** No record version moved: `Constants.CurrentSaveVersion` stays 23, `PlayerDataFile` stays 62, its inner versions stay 38 and 47. `WorldState.SaveLoad(Stream)` shrank only in its catch handler log call and in the version literals passed to the reader, which the reader ignores. Source: [`changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §4.
+- **Chunk diagnostics moved.** `ChunkManager.DetermineChunksToLoad` no longer writes a per-chunk timestamp into the static dictionary for every observer call, and `ChunkProviderGenerateWorld` gains `DiagnosticGenerationStart` and `DiagnosticGenerationEnd` monitor and timestamp writes. `ChunkCluster.ChunkRegenerationState` and `UpdateRegenerationDiagnostic` replace the old per-chunk timestamp dictionaries and `UpdateRegenerationState`; `Chunk.FormatRegenerationLayers` is replaced by `GetNeedsRegenerationDebugString` and `GetNeedsCopyingDebugString`. Regeneration decisions are unchanged, but a mod that patches those methods or the static timestamp dictionary must retarget. Source: [`changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §6.1.
+- **Console command `ftw` is now `lcg`.** `ConsoleCmdLogFellThroughWorldDebugInfo` (aliases `ftw`, `fellthroughworld`) is removed; `ConsoleCmdLogChunkGenerationDebugInfo` (`lcg`, alias `logChunkGenerationState`) replaces it and keeps `ftw` as a subcommand. It is marked client-executable, so a remote admin's call routes to the client. The registry still has 190 rows and no permission level changed. Source: [`changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §6.2.
+- **Error logging moved to `SdtdErrorCodes`.** `Log.Error` plus `Log.Exception` pairs became `Log.Exception(ex, message, subsystem, SdtdErrorCodes)`. Server paths include `WorldState.SaveLoad`, `EntityCreationData.ApplyToEntity`, `ChunkSnapshotUtil.LoadChunk`, `Chunk.read`, `World.Read*Volumes`, `SleeperVolume`, `EventPrefabs.Load`, `Prefab`, `NetPackageVehicleDataSync`, `VehicleManager.Update` and `Vehicle.SetupProperties`. A log scraper or Harmony patch on those sites sees new text and sink. Source: [`changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §6.4.
+- **`Data/Config` changed five files.** `shapes.xml` sets `LightOpacity="0"` on 106 shapes (greenhouse light); `progression.xml` and `buffs.xml` carry the Euthanizer rework and the sprained-arm exclusion; `items.xml` adds 16 DLC cosmetic armors with no existing property changed; `Localization.csv` adds 26 rows. `xmlsToLoad` and every `behaviour` setting are unchanged. The dedicated server does not load the new `Platform.Kraken` backend (Twitch Drops grants are platform-side), so a dedicated mod has no Kraken seam. Source: [`changelog-3.5.0.md`](7dtd-engine-research/docs/releases/changelog-3.5.0.md) §1, §5.
 
 ### V3.0 modding deltas that still matter on 3.0.1 (Official)
 
@@ -866,7 +878,8 @@ Must edit IL mid-method?
 | Resource | URL |
 |---|---|
 | V3.0 release notes (modding section) | https://7daystodie.com/v3-0-dead-hot-summer-release-notes/ |
-| V3.4.0 (b10) | Pin studied 2026-11-05; exact-diff: `7dtd-engine-research/docs/releases/changelog-3.4.0.md` |
+| V3.5.0 (b16) | Pin studied 2026-12-21; exact-diff: `7dtd-engine-research/docs/releases/changelog-3.5.0.md` |
+| V3.4.0 (b10) | Previous pin (2026-11-05); exact-diff: `7dtd-engine-research/docs/releases/changelog-3.4.0.md` |
 | V3.3.0 (b18) | Previous pin (2026-10-24); exact-diff: `7dtd-engine-research/docs/releases/changelog-3.3.0.md` |
 | V3.1.0 Henpocalypse | https://7daystodie.com/v3-1-0-henpocalypse-release-notes/ |
 | V3.0.1 Stable | https://7daystodie.com/v3-0-1-stable-release/ |
@@ -921,3 +934,4 @@ Guppycur modding, 7d2d wiki modding, 7DaysToDieMods.com, TFP official: see `7dtd
 - **2026-08-02:** Retarget workspace modding guide to V3.1.0 (b14) Henpocalypse; TE wire + held-entity notes.
 - **2026-10-24:** Retarget workspace modding guide from V3.2.0 (b10) to V3.3.0 (b18); added the inventory/equipment rework deltas and regenerated the vendored copies.
 - **2026-11-05:** Retarget workspace modding guide from V3.3.0 (b18) to V3.4.0 (b10); added the drone-recovery package pair with the +2 id shift, the dynamic-mesh server call-site removal, and the flat carry capacity, from `7dtd-engine-research/docs/releases/changelog-3.4.0.md`.
+- **2026-12-21:** Retarget workspace modding guide from V3.4.0 (b10) to V3.5.0 (b16); added the `NetPackageAddRemoveBuff` string field, the unchanged save format, the chunk diagnostics, `ftw` to `lcg`, the `SdtdErrorCodes` log migration and the five `Data/Config` changes, from `7dtd-engine-research/docs/releases/changelog-3.5.0.md`.

@@ -130,7 +130,10 @@ fi
 # converges instead of deploying over a hole.
 recover_discarded
 
-"$ROOT/scripts/build.sh"
+# Close the held deploy lock for the build: the persistent Roslyn compiler
+# server the build starts inherits open descriptors, and a lock held by that
+# server outlives this run and blocks every later deploy.
+"$ROOT/scripts/build.sh" 9>&-
 
 SOURCE="$ROOT/dist/Wrench"
 if [[ -d "$ROOT/src" && "${WRENCH_SKIP_DLL:-0}" != "1" && ! -f "$SOURCE/Wrench.dll" ]]; then

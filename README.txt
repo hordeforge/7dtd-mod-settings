@@ -1,6 +1,6 @@
-Wrench (Mod Settings) 0.4.0.0
+Wrench (Mod Settings) 0.5.0.0
 
-7 DAYS TO DIE V3.4
+7 DAYS TO DIE V3.5
 
 INSTALL
 

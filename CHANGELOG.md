@@ -12,6 +12,48 @@ Breaking changes for players and for mod authors are called out under
 `## [Unreleased]`, above the newest release heading, and moves down to
 its own numbered heading when the version it ships under is declared.
 
+## [0.5.0] - 2026-12-21
+
+Requires 7 Days to Die V3.5.0 (b16); V3.4.0 (b10) is the prior pin. No
+setting key, default, console command, or config path changed.
+
+### Compatibility
+
+The options tab, the TOML parser, and the in-place write-back are unchanged.
+Replace the whole `Mods/Wrench` folder; there is no config migration.
+
+### Changed
+
+- Retargeted to V3.5.0 (b16). The vendored `docs/reference/best-practices.md`
+  is re-synced to the V3.5.0 workspace guide.
+- The options-menu integration was re-read against the V3.5.0 (b16) assembly
+  with Mono.Cecil: `XUiC_WindowSelector.OpenSelectedWindow` (IL=60) still
+  opens the window group named by the selected tab's view ID,
+  `XUiC_InGameMenuWindow.BtnOptions_OnPressed` (IL=18) still opens
+  `XUiC_OptionsMenuNew.ParentSelector.WindowGroup`, and
+  `XUiC_OptionsDialogBase` is still public, so the XML patch and the
+  controller subclass are unchanged. `Data/Config/XUi_Menu/windows.xml` still
+  carries `optionsPaging`, its `tabButtons` table with `controllericonRight`,
+  and `XUiV_Window.InitView` (IL=22) still sets the panel depth to the view
+  depth + 1. `make validate-xml` resolves every patch xpath against the b16
+  `Data/Config`.
+- Verified on a V3.5.0 (b16) dedicated-server copy: the mod built against the
+  b16 `Assembly-CSharp.dll`, deployed, and the server logged
+  `Version: V 3.5.0 (b16)`, `Loaded Mod: Wrench (0.5.0.0)`,
+  `[Wrench] loading; settings are read from Config/Wrench.toml`, and
+  `StartGame done`, then shut down cleanly. The Steam client is still
+  V3.4.0 (b10) and was not re-extracted, so the live client playtest was not
+  run.
+
+### Fixed
+
+- `make server-smoke` deadlocked on its own deploy lock: it closed the
+  inherited lock descriptor before running `deploy-server.sh`, which then
+  tried to take the same lock and waited on the parent. The deploy child now
+  inherits the held descriptor so the lock request returns, and
+  `deploy-server.sh` closes fd 9 only for its `build.sh` child so the
+  persistent Roslyn compiler server cannot outlive the lock.
+
 ## [0.4.0] - 2026-11-05
 
 Requires 7 Days to Die V3.4.0 (b10); V3.3.0 (b18) is the prior pin. No

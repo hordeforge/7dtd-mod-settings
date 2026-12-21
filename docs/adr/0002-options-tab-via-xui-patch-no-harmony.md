@@ -14,7 +14,7 @@ menu, in game (ESC → Options) and from the main menu. The layer rule
 and a Harmony patch into the menu code is a layer deeper than XML.
 
 Read with ilspycmd on V3.2.0 (b10) `Assembly-CSharp`, and both call sites
-below were re-read on V3.4.0 (b10) and are unchanged:
+below were re-read on V3.5.0 (b16) with Mono.Cecil and are unchanged:
 
 - The in-game Options button opens
   `XUiC_OptionsMenuNew.ParentSelector.WindowGroup`

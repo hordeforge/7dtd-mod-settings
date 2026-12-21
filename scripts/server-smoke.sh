@@ -70,10 +70,10 @@ fi
 # Held for the whole run, deploy included: a concurrent deploy would swap
 # Mods/ out from under the server this test is about to start.
 hold_server_lock
-# 9>&- keeps the held deploy lock out of the children: the build starts a
-# persistent Roslyn compiler server that inherits an open fd, and a lock held
-# by that server outlives this run and blocks every later deploy.
-"$SCRIPT_DIR/deploy-server.sh" 9>&-
+# deploy-server.sh inherits the held descriptor on fd 9, so its own lock
+# request returns without blocking on this process; it closes fd 9 for its
+# build child so the persistent compiler server cannot outlive the lock.
+"$SCRIPT_DIR/deploy-server.sh"
 mkdir -p "$LOG_DIR"
 
 # Every run leaves a timestamped smoke log behind and nothing ever removed

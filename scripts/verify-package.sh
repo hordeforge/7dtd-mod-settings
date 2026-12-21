@@ -52,7 +52,7 @@ export WRENCH_SKIP_DLL=1
 
 echo "package layout"
 make package >/dev/null
-unzip -l dist/Wrench.zip | grep -q "Wrench/ModInfo.xml" || {
+grep -q "Wrench/ModInfo.xml" <<<"$(unzip -l dist/Wrench.zip)" || {
 	echo "ERROR: dist/Wrench.zip does not extract to Mods/Wrench/ModInfo.xml." >&2
 	exit 1
 }
