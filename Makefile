@@ -26,8 +26,8 @@ help:
 	@echo "  help                      this list"
 	@echo "  check                     everything CI runs: test, lint, verify-package, buildinfo"
 	@echo "  test                      offline gates: every scripts/test_*.py (no game install; needs the .NET SDK for the two TOML round-trip gates)"
-	@echo "  lint                      ruff + ty check over scripts/, then shellcheck"
-	@echo "  lint-python               ruff + ty check only"
+	@echo "  lint                      ruff + uv check over scripts/, then shellcheck"
+	@echo "  lint-python               ruff + uv check only"
 	@echo "  lint-shell                shellcheck only"
 	@echo "  build                     stage dist/Wrench/ (needs .local.env, net48 SDK)"
 	@echo "  package                   dist/Wrench.zip, extracting to Mods/Wrench/ (needs build)"
@@ -56,11 +56,11 @@ TF ?=
 test:
 	$(ROOT)/scripts/run-offline-tests.sh $(TF)
 
-# Every static analyzer this tree runs, blocking: ruff + ty check over
+# Every static analyzer this tree runs, blocking: ruff + uv check over
 # scripts/, then shellcheck at full severity.
 lint: lint-python lint-shell
 
-# ruff and ty check over every tracked *.py (pyproject.toml at the root),
+# ruff and uv check over every tracked *.py (pyproject.toml at the root),
 # at the dev-group versions uv.lock pins.
 lint-python:
 	uv run --locked $(ROOT)/scripts/lint-python.sh

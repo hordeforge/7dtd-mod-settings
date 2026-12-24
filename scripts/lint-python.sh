@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Python static analysis: ruff (lint, then formatting) and ty check
-# (types).
+# Python static analysis: ruff (lint, then formatting) and uv check
+# (types, with the locked ty).
 #
 # Blocking in CI (.github/workflows/ci.yml) and runnable locally with the
 # same config, so a green local run and a green remote run mean the same
@@ -29,8 +29,8 @@ source "$SCRIPT_DIR/cli.sh"
 
 reject_options "Usage: scripts/lint-python.sh
 
-Python static analysis: ruff (lint, then formatting) and ty check
-(types), over every tracked *.py, with the settings in pyproject.toml.
+Python static analysis: ruff (lint, then formatting) and uv check
+(types, with the locked ty), over every tracked *.py, with the settings in pyproject.toml.
 
 OPTIONS
   -h, --help   this text
@@ -40,7 +40,7 @@ EXIT STATUS
   1  a tool is missing, or ruff or ty reported a finding
   2  unknown option" "$@"
 
-for tool in ruff ty; do
+for tool in ruff uv; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "ERROR: $tool not found. Run through uv, which installs the pinned dev group:" >&2
 		echo "  uv run --locked scripts/lint-python.sh   (or: make lint-python)" >&2
@@ -59,5 +59,5 @@ if ! ruff format --check --no-cache .; then
 	exit 1
 fi
 
-echo "ty check"
-exec ty check
+echo "uv check"
+exec uv check --locked --preview-features check-command
