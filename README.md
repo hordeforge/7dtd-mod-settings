@@ -45,7 +45,7 @@ an authenticated channel, and a WebMod panel over the same file surface.
 make help                   # list every target with a one-line description
 make check                  # everything CI runs: test, lint, verify-package, buildinfo
 make test                   # offline gates (scripts/test_*.py; needs the .NET SDK)
-make lint                   # ruff + ty check over scripts/, then shellcheck
+make lint                   # ruff + uv check over scripts/, then shellcheck
 make build                  # stage dist/Wrench/ (needs .local.env, see below)
 make package                # dist/Wrench.zip, extracts to Mods/Wrench/
 make buildinfo              # the tool versions and commit an artifact was built from

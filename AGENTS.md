@@ -323,7 +323,7 @@ gate or a sourced file.
 ## Testing
 
 Offline gates: `make test` (every `scripts/test_*.py`) and
-`make lint` (`make lint-python`: ruff over the tree, then ty `--strict`
+`make lint` (`make lint-python`: ruff over the tree, then `uv check`
 over `scripts/` per `pyproject.toml`; then `make lint-shell`: shellcheck at
 full severity) must pass before any commit. `make check` is the same gates
 plus `verify-package` and `buildinfo`, and is what CI runs.
@@ -390,4 +390,4 @@ not something to invent mid-implementation.
 
 ## Python type checking
 
-Use `ty` for local Python type checking. Run `uvx ty check` on the relevant paths from the project root, or `uv run ty check` if the project already pins `ty`.
+Use `ty` for local Python type checking. Run `make lint-python`: `uv check` runs the `ty` that `uv.lock` pins.
